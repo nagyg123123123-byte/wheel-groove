@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<title>Grove Street</title>
+<style>
+  body {
+    margin: 0;
+    background: url('https://media.discordapp.net/attachments/1342644428552015923/1373417588851474453/grrr.png') no-repeat center center fixed;
+    background-size: cover;
+    font-family: 'Arial', sans-serif;
+    color: white;
+    text-align: center;
+    padding-top: 50px;
+  }
+  h1 {
+    font-size: 60px;
+    font-family: 'Permanent Marker', cursive;
+  }
+  #wheelContainer {
+    margin: 40px auto;
+    width: 400px;
+    height: 400px;
+    position: relative;
+  }
+  #pointer {
+    width: 20px;
+    height: 20px;
+    background: red;
+    position: absolute;
+    top: 0;
+    left: 190px;
+  }
+  button {
+    font-size: 24px;
+    padding: 10px 20px;
+    cursor: pointer;
+    margin-top: 20px;
+  }
+  #result {
+    margin-top: 20px;
+    font-size: 28px;
+  }
+  #byTerra {
+    position: fixed;
+    bottom: 10px;
+    left: 10px;
+    font-family: 'Pacifico', cursive;
+    font-size: 20px;
+  }
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Pacifico&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<h1>Grove Street</h1>
+
+<div id="wheelContainer">
+  <div id="pointer"></div>
+  <canvas id="wheel" width="400" height="400"></canvas>
+</div>
+
+<button id="spinButton">Învarte</button>
+
+<div id="result"></div>
+<div id="byTerra">by TeRRa</div>
+
+<script>
+const items = ["Seringa", "Bandaje", "Veste", "Bani", "Bandaje", "Veste"];
+const wheel = document.getElementById("wheel");
+const ctx = wheel.getContext("2d");
+const spinButton = document.getElementById("spinButton");
+const resultDiv = document.getElementById("result");
+
+// Glücksrad zeichnen
+function drawWheel() {
+  const angle = (2 * Math.PI) / items.length;
+  for(let i=0;i<items.length;i++){
+    ctx.beginPath();
+    ctx.moveTo(200,200);
+    ctx.arc(200,200,200,i*angle,(i+1)*angle);
+    ctx.fillStyle = i%2==0?"#0a0":"#080";
+    ctx.fill();
+    ctx.stroke();
+    ctx.save();
+    ctx.translate(200,200);
+    ctx.rotate(i*angle + angle/2);
+    ctx.fillStyle = "white";
+    ctx.font = "16px Arial";
+    ctx.fillText(items[i], 120,0);
+    ctx.restore();
+  }
+}
+drawWheel();
+
+// Drehen
+spinButton.addEventListener("click", () => {
+  const spins = Math.floor(Math.random()*360)+720;
+  const duration = 3000;
+  const start = performance.now();
+  const startRotation = 0;
+
+  function animate(time) {
+    const elapsed = time-start;
+    const progress = Math.min(elapsed/duration,1);
+    const rotation = startRotation + spins * progress;
+    ctx.clearRect(0,0,400,400);
+    ctx.save();
+    ctx.translate(200,200);
+    ctx.rotate(rotation*Math.PI/180);
+    ctx.translate(-200,-200);
+    drawWheel();
+    ctx.restore();
+    if(progress<1) requestAnimationFrame(animate);
+    else {
+      const finalDeg = rotation%360;
+      const idx = Math.floor(items.length - finalDeg/(360/items.length)) % items.length;
+      resultDiv.textContent = "Ai câștigat: " + items[idx];
+    }
+  }
+  requestAnimationFrame(animate);
+});
+</script>
